@@ -25,10 +25,12 @@ export const ProductModal = ({
     description: "",
     tier_id: "",
   });
+  const [productNameError, setProductNameError] = useState(false);
   const [selectedTierHierarchy, setSelectedTierHierarchy] = useState(null);
   const [tierSearchInput, setTierSearchInput] = useState("");
   const [showTierSuggestions, setShowTierSuggestions] = useState(false);
   const [tierInputRef, setTierInputRef] = useState(null);
+  const productNamePattern = /^[A-Za-z0-9]+$/;
 
   // Initialize form when editing
   useEffect(() => {
@@ -39,6 +41,7 @@ export const ProductModal = ({
         description: initialProduct.description || "",
         tier_id: initialProduct.tier_id || "",
       });
+      setProductNameError(!productNamePattern.test(String(initialProduct.name || "").trim()));
 
       if (initialProduct.tier_id) {
         handleTierSelect(initialProduct.tier_id);
@@ -55,6 +58,7 @@ export const ProductModal = ({
       description: "",
       tier_id: "",
     });
+    setProductNameError(false);
     setSelectedTierHierarchy(null);
     setTierSearchInput("");
     setShowTierSuggestions(false);
@@ -104,9 +108,18 @@ export const ProductModal = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const trimmedName = productForm.name.trim();
+    const isValidName = productNamePattern.test(trimmedName);
+
     // Client-side validations
-    if (!productForm.name.trim()) {
+    if (!trimmedName) {
+      setProductNameError(true);
       toast.error("Product name is required");
+      return;
+    }
+    if (!isValidName) {
+      setProductNameError(true);
+      toast.error("Invalid product name (only alphabets and number).");
       return;
     }
     if (!productForm.type) {
@@ -119,7 +132,7 @@ export const ProductModal = ({
     }
 
     const payload = {
-      name: productForm.name,
+      name: trimmedName,
       type: productForm.type,
       description: productForm.description,
       tier_id: parseInt(productForm.tier_id),
@@ -148,8 +161,25 @@ export const ProductModal = ({
               <Input
                 id="productName"
                 value={productForm.name}
-                onChange={(e) =>
-                  setProductForm({ ...productForm, name: e.target.value })
+                onChange={(e) => {
+                  const nextValue = e.target.value;
+                  setProductForm({ ...productForm, name: nextValue });
+                  setProductNameError(
+                    nextValue.trim() !== "" && !/^[A-Za-z0-9]*$/.test(nextValue),
+                  );
+                }}
+                onBlur={() => {
+                  const trimmedName = productForm.name.trim();
+                  setProductNameError(
+                    trimmedName !== "" && !productNamePattern.test(trimmedName),
+                  );
+                }}
+                pattern="[A-Za-z0-9]+"
+                title="Use only letters and numbers"
+                className={
+                  productNameError
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
                 }
                 required
               />

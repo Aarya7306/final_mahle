@@ -34,14 +34,22 @@ export const useReports = () => {
 
   const periodBasedDurations = ["daily", "weekly", "monthly", "yearly"];
   const isPeriodBasedDuration = periodBasedDurations.includes(reportDuration);
+  const normalizedReportType =
+    {
+      cells: "cell",
+      tiers: "tier",
+    }[reportType] || reportType;
 
   const buildReportTypeLabel = () => {
     const labels = {
       production: "Production",
       createdby: "Created By",
       fractile: "Fractilewise",
+      cell: "Cellwise",
       cells: "Cellwise",
+      tier: "Tierwise",
       tiers: "Tierwise",
+      hierarchy: "All Three",
       batchwise: "Batchwise",
     };
 
@@ -75,7 +83,7 @@ export const useReports = () => {
   const buildAdvancedReportParams = () => {
     const params = {};
 
-    params.report_type = reportType;
+    params.report_type = normalizedReportType;
 
     if (reportFilters.productId) {
       params.product_id = reportFilters.productId;
@@ -97,22 +105,27 @@ export const useReports = () => {
       }
     }
 
-    if (reportType === "fractile" && reportFilters.fractileId) {
+    if (normalizedReportType === "fractile" && reportFilters.fractileId) {
       params.fractile_id = reportFilters.fractileId;
     }
 
-    if (reportType === "cells" && reportFilters.fractileId) {
-      params.fractile_id = reportFilters.fractileId;
-      if (reportFilters.cellId) {
-        params.cell_id = reportFilters.cellId;
-      }
+    if (normalizedReportType === "cell" && reportFilters.cellId) {
+      params.cell_id = reportFilters.cellId;
     }
 
-    if (reportType === "tiers" && reportFilters.fractileId) {
-      params.fractile_id = reportFilters.fractileId;
+    if (normalizedReportType === "tier" && reportFilters.tierId) {
+      params.tier_id = reportFilters.tierId;
+    }
+
+    if (normalizedReportType === "hierarchy") {
+      if (reportFilters.fractileId) {
+        params.fractile_id = reportFilters.fractileId;
+      }
+
       if (reportFilters.cellId) {
         params.cell_id = reportFilters.cellId;
       }
+
       if (reportFilters.tierId) {
         params.tier_id = reportFilters.tierId;
       }
