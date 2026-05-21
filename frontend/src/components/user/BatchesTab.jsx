@@ -56,6 +56,7 @@ export const BatchesTab = ({
   const [delayDialogBatch, setDelayDialogBatch] = useState(null);
   const [showPlanningDialog, setShowPlanningDialog] = useState(false);
   const [savingPlan, setSavingPlan] = useState(false);
+  const [targetQuantityError, setTargetQuantityError] = useState(false);
   const [productionPlans, setProductionPlans] = useState([]);
   const [planningForm, setPlanningForm] = useState({
     product_id: "",
@@ -179,6 +180,7 @@ export const BatchesTab = ({
       selected_slots: [],
       notes: "",
     });
+    setTargetQuantityError(false);
     setShowPlanningDialog(true);
   };
 
@@ -230,9 +232,11 @@ export const BatchesTab = ({
 
     const targetQty = Number(planningForm.target_quantity);
     if (!Number.isFinite(targetQty) || targetQty <= 0) {
-      toast.error("Target quantity must be greater than 0");
+      setTargetQuantityError(true);
+      toast.error("Enter number only (target quantity)");
       return;
     }
+    setTargetQuantityError(false);
 
     const planningDays = Number(planningForm.planning_days || 1);
     if (!Number.isInteger(planningDays) || planningDays < 1 || planningDays > 20) {
@@ -618,11 +622,29 @@ export const BatchesTab = ({
               <Label htmlFor="targetQuantity">Target Quantity *</Label>
               <Input
                 id="targetQuantity"
-                type="number"
-                min="1"
+                type="text"
+                inputMode="numeric"
                 value={planningForm.target_quantity}
-                onChange={(e) =>
-                  setPlanningForm((prev) => ({ ...prev, target_quantity: e.target.value }))
+                onChange={(e) => {
+                  const nextValue = e.target.value;
+                  setPlanningForm((prev) => ({
+                    ...prev,
+                    target_quantity: nextValue,
+                  }));
+                  setTargetQuantityError(
+                    nextValue.trim() !== "" && !/^[0-9]*$/.test(nextValue),
+                  );
+                }}
+                onBlur={() => {
+                  const currentValue = String(planningForm.target_quantity || "");
+                  setTargetQuantityError(
+                    currentValue.trim() !== "" && !/^[0-9]+$/.test(currentValue.trim()),
+                  );
+                }}
+                className={
+                  targetQuantityError
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
                 }
                 required
               />

@@ -40,6 +40,7 @@ export const ReportsModal = ({
   onDownloadExcel,
   onDownloadPDF,
 }) => {
+  const isHierarchyReport = reportType === "hierarchy";
   const isPeriodBasedDuration = [
     "daily",
     "weekly",
@@ -63,25 +64,25 @@ export const ReportsModal = ({
   };
 
   const filteredCells = useMemo(() => {
-    if (!reportFilters.fractileId) return allCells || [];
+    if (!isHierarchyReport || !reportFilters.fractileId) return allCells || [];
     return (allCells || []).filter(
       (cell) => String(cell.fractile_id) === String(reportFilters.fractileId),
     );
-  }, [allCells, reportFilters.fractileId]);
+  }, [allCells, isHierarchyReport, reportFilters.fractileId]);
 
   const filteredTiers = useMemo(() => {
-    if (reportFilters.cellId) {
+    if (isHierarchyReport && reportFilters.cellId) {
       return (allTiers || []).filter(
         (tier) => String(tier.cell_id) === String(reportFilters.cellId),
       );
     }
-    if (reportFilters.fractileId) {
+    if (isHierarchyReport && reportFilters.fractileId) {
       return (allTiers || []).filter(
         (tier) => String(tier.fractile_id) === String(reportFilters.fractileId),
       );
     }
     return allTiers || [];
-  }, [allTiers, reportFilters.cellId, reportFilters.fractileId]);
+  }, [allTiers, isHierarchyReport, reportFilters.cellId, reportFilters.fractileId]);
 
   const workerNameSuggestions = useMemo(() => {
     const namesFromBatches = (batches || [])
@@ -325,8 +326,9 @@ export const ReportsModal = ({
                   <option value="production">Production</option>
                   <option value="createdby">Created By</option>
                   <option value="fractile">Fractile</option>
-                  <option value="cells">Cells</option>
-                  <option value="tiers">Tiers</option>
+                  <option value="cell">Cell</option>
+                  <option value="tier">Tier</option>
+                  <option value="hierarchy">All Three</option>
                   <option value="batchwise">Batchwise</option>
                 </Select>
               </div>
@@ -422,25 +424,8 @@ export const ReportsModal = ({
               </div>
             )}
 
-            {reportType === "cells" && (
+            {reportType === "cell" && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label>Fractile</Label>
-                  <Select
-                    value={reportFilters.fractileId}
-                    onChange={(e) =>
-                      handleFilterChange("fractileId", e.target.value)
-                    }
-                  >
-                    <option value="">All Fractiles</option>
-                    {(allFractiles || []).map((fractile) => (
-                      <option key={fractile.id} value={fractile.id}>
-                        {fractile.name}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-
                 <div className="space-y-2">
                   <Label>Cell</Label>
                   <Select
@@ -450,7 +435,7 @@ export const ReportsModal = ({
                     }
                   >
                     <option value="">All Cells</option>
-                    {filteredCells.map((cell) => (
+                    {(allCells || []).map((cell) => (
                       <option key={cell.id} value={cell.id}>
                         {cell.name}
                       </option>
@@ -460,7 +445,28 @@ export const ReportsModal = ({
               </div>
             )}
 
-            {reportType === "tiers" && (
+            {reportType === "tier" && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label>Tier</Label>
+                  <Select
+                    value={reportFilters.tierId}
+                    onChange={(e) =>
+                      handleFilterChange("tierId", e.target.value)
+                    }
+                  >
+                    <option value="">All Tiers</option>
+                    {(allTiers || []).map((tier) => (
+                      <option key={tier.id} value={tier.id}>
+                        {tier.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              </div>
+            )}
+
+            {isHierarchyReport && (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="space-y-2">
                   <Label>Fractile</Label>
