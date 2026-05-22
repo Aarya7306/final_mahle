@@ -2,6 +2,8 @@ import Product from "../models/Product.js";
 import ProductComponent from "../models/ProductComponent.js";
 import ComponentTemplate from "../models/ComponentTemplate.js";
 
+const productNamePattern = /^[A-Za-z0-9]+(?:\s+[A-Za-z0-9]+)*$/;
+
 class ProductController {
   // Create product with components
   static async createProduct(req, res) {
@@ -18,6 +20,14 @@ class ProductController {
         return res.status(400).json({
           success: false,
           message: "Product name, type, and tier_id are required",
+        });
+      }
+
+      const trimmedName = String(name).trim();
+      if (!productNamePattern.test(trimmedName)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid product name (letters, numbers, and spaces only).",
         });
       }
 
@@ -42,7 +52,7 @@ class ProductController {
       }
 
       const productData = {
-        name,
+        name: trimmedName,
         type,
         unit_id,
         description,
@@ -178,7 +188,16 @@ class ProductController {
       }
 
       const updateData = {};
-      if (name) updateData.name = name;
+      if (name) {
+        const trimmedName = String(name).trim();
+        if (!productNamePattern.test(trimmedName)) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid product name (letters, numbers, and spaces only).",
+          });
+        }
+        updateData.name = trimmedName;
+      }
       if (type) updateData.type = type;
       if (description !== undefined) updateData.description = description;
       if (specifications !== undefined)
