@@ -30,7 +30,7 @@ export const ProductModal = ({
   const [tierSearchInput, setTierSearchInput] = useState("");
   const [showTierSuggestions, setShowTierSuggestions] = useState(false);
   const [tierInputRef, setTierInputRef] = useState(null);
-  const productNamePattern = /^[A-Za-z0-9]+$/;
+  const productNamePattern = /^[A-Za-z0-9]+(?:\s+[A-Za-z0-9]+)*$/;
 
   // Initialize form when editing
   useEffect(() => {
@@ -165,7 +165,7 @@ export const ProductModal = ({
                   const nextValue = e.target.value;
                   setProductForm({ ...productForm, name: nextValue });
                   setProductNameError(
-                    nextValue.trim() !== "" && !/^[A-Za-z0-9]*$/.test(nextValue),
+                    nextValue.trim() !== "" && !/^[A-Za-z0-9]*(?:\s+[A-Za-z0-9]+)*$/.test(nextValue.trim()),
                   );
                 }}
                 onBlur={() => {
@@ -174,8 +174,8 @@ export const ProductModal = ({
                     trimmedName !== "" && !productNamePattern.test(trimmedName),
                   );
                 }}
-                pattern="[A-Za-z0-9]+"
-                title="Use only letters and numbers"
+                pattern="[A-Za-z0-9]+(?:\s+[A-Za-z0-9]+)*"
+                title="Use letters, numbers, and spaces between words"
                 className={
                   productNameError
                     ? "border-red-500 focus-visible:ring-red-500"
